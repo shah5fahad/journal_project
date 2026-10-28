@@ -20,11 +20,27 @@ log() { echo ""; echo ">>> $*"; }
 # PULL LATEST CODE
 ###########################################
 
-log "Pulling latest code from branch '$BRANCH'..."
+log "Stashing local changes..."
 
 cd "$APP_DIR"
+
+# Stash tracked and untracked changes
+git stash push -u -m "Auto-stash before pulling latest code"
+
+log "Pulling latest code from branch '$BRANCH'..."
+
+# Fetch latest changes
 git fetch origin
+
+# Reset local branch to match the remote branch
 git reset --hard "origin/$BRANCH"
+
+log "Applying stashed changes..."
+
+# Restore the stashed changes
+git stash pop
+
+log "Code update completed successfully."
 
 ###########################################
 # UPDATE PYTHON DEPENDENCIES
