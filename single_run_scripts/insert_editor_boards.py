@@ -35,21 +35,21 @@ with app.app_context():
                     "name": "Dr Harengiri Gosai",
                     "link": "harengiri.gosai@indrashiluniversity.edu.in",
                     "designation": "Professor Department of Bioscience, School of Science Indrashil University, Rajpur, Gujrat, India",
-                    "quote": "CIBDI's interdisciplinary approach bridges the gap between biosciences and data innovation, creating new research opportunities.",
+                    "quote": "CIBDI's approach bridges the gap between biosciences and data innovation, creating new research opportunities.",
                     "code": "01",
                 },
                 {
                     "name": "Dr Shreya Sharma",
                     "link": "shreya.sharmacsaids@galgotiacollege.edu",
                     "designation": "Assistant Professor Galgotias College of Engineering and Technology, GALGOTIAS UNIVERSITY, Greater Noida, Uttar Pradesh, India",
-                    "quote": "It's a great honor to be associated with a journal that values translational science and interdisciplinary advancement.",
+                    "quote": "It's a great honor to be associated with a journal that values translational science and advancement.",
                     "code": "01",
                 },
                 {
                     "name": "Dr Ramachandra Merugu",
                     "link": "ramchandra@mguniversity.ac.in",
                     "designation": "Associate Professor Department of Biotechnology Mahatma Gandhi University, Nalgonda, Hyderabad, India",
-                    "quote": "CIBDI encourages young researchers to showcase their work and fosters interdisciplinary collaboration at the global level.",
+                    "quote": "CIBDI encourages young researchers to showcase their work and fosters collaboration at the global level.",
                     "code": "01",
                 },
                 {
@@ -82,7 +82,7 @@ with app.app_context():
                     "name": "Dr. Shweta Katiyar",
                     "designation": "Assistant Professor, Sarojini Naidu Govt Girls PG College, Bhopal (MP), India",
                     "link": "",
-                    "quote": "Proud to support CRIN's mission of fostering academic growth across multidisciplinary domains.",
+                    "quote": "Proud to support CRIN's mission of fostering academic growth across domains.",
                     "code": "01"
                 },
                 {
@@ -103,14 +103,14 @@ with app.app_context():
                     "name": "Dr. Rajdeep Jaswal",
                     "designation": "Research Scientist, USDA-ARS, North Dakota State University, USA",
                     "link": "https://www.linkedin.com/in/rajdeep-jaswal-32166210a/?originalSubdomain=in",
-                    "quote": "It’s a great honor to be associated with a journal that values translational science and interdisciplinary advancement.",
+                    "quote": "It’s a great honor to be associated with a journal that values translational science and advancement.",
                     "code": "01"
                 },
                 {
                     "name": "Dr Ravi Prasad Mukku",
                     "designation": "Research Scientist, Department of Biomedical and Clinical Sciences (BKV), Division of Molecular Medicine and Virology (MMV), Linköping University (LIU), USA",
                     "link": "https://www.linkedin.com/in/ravi-prasad-68092b91/?originalSubdomain=in",
-                    "quote": "CRIN encourages young researchers to showcase their work and fosters interdisciplinary collaboration at the global level.",
+                    "quote": "CRIN encourages young researchers to showcase their work and fosters collaboration at the global level.",
                     "code": "01"
                 },
                 {

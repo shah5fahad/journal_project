@@ -85,14 +85,14 @@ with app.app_context():
             "is_archive": True
         },
         {
-            "title": "Data Science: An Emerging Interdisciplinary Field",
+            "title": "Data Science: An Emerging Field",
             "authors": "Nitin Kumar Dhimole",
             "volume": "1",
             "issue": "1",
             "year": 2025,
-            "abstract": "Data Science is an interdisciplinary domain that combines statistical analysis, computer science, and domain expertise to extract meaningful insights from structured and unstructured data. The rapid expansion of big data and artificial intelligence has positioned Data Science as a crucial field for innovation, research, and business decision-making. This paper explores the fundamentals, applications, challenges, and future directions of Data Science.",
+            "abstract": "Data Science is an domain that combines statistical analysis, computer science, and domain expertise to extract meaningful insights from structured and unstructured data. The rapid expansion of big data and artificial intelligence has positioned Data Science as a crucial field for innovation, research, and business decision-making. This paper explores the fundamentals, applications, challenges, and future directions of Data Science.",
             "pdf_filename": "cibdi/CIBDI_Paper_ID_02.pdf",
-            "citation": "Dhimole Nitin Kumar. (2025). Data Science: An Emerging Interdisciplinary Field. Curevita Innovation of BioData Intelligence (CIBDI), Volume 1, Issue 1, 9–12.",
+            "citation": "Dhimole Nitin Kumar. (2025). Data Science: An Emerging Field. Curevita Innovation of BioData Intelligence (CIBDI), Volume 1, Issue 1, 9–12.",
             "image_filename": "default_paper_bg.jpg",
             "journal_id": "001",
             "is_archive": True
