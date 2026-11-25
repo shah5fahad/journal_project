@@ -377,8 +377,8 @@
             </div>
         </div>
     </section>
-     <!-- Testimonials Section -->
-    <section id="testimonials" class="testimonials section">
+         <!-- Editorial Board Section -->
+    <section id="testimonials" class="team section">
     <!-- Section Title -->
     <div class="container section-title" data-aos="fade-up">
         <h2>Editorial Board</h2>
@@ -387,85 +387,100 @@
             commitment to academic excellence.
         </p>
     </div>
-    <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="swiper init-swiper">
-            <script type="application/json" class="swiper-config">
-                {
-                "loop": true,
-                "speed": 600,
-                "autoplay": {
-                    "delay": 5000
-                },
-                "slidesPerView": "auto",
-                "pagination": {
-                    "el": ".swiper-pagination",
-                    "type": "bullets",
-                    "clickable": true
-                },
-                "breakpoints": {
-                    "320": {
-                        "slidesPerView": 1,
-                        "spaceBetween": 40
-                    },
-                    "1200": {
-                        "slidesPerView": 3,
-                        "spaceBetween": 10
-                    }
-                }
-                }
-            </script>
-            <div class="swiper-wrapper">
-                {% for editor in editors %}
-                  {% if editor.code == "01" %}
-                    <div class="swiper-slide">
-                      <div class="testimonial-item">
-                        <h3>
-                          {{ editor.name }}
-                          {% if editor.link %}
-                          {% if "linkedin" in editor.link %}
-                              <a href="{{ editor.link }}" target="_blank" title="LinkedIn">
-                                  <i class="bi bi-linkedin"></i>
-                              </a>
-                          {% else %}
-                              <a href="{{ editor.link }}" target="_blank" title="Visit">
-                                <i class="bi bi-link-45deg"></i>
-                              </a>
-                          {% endif %}
-                      {% endif %}
-                      
-                        </h3>
-                        <h4>{{ editor.designation }}</h4>
-              
-                        <div class="stars">
-                          <i class="bi bi-star-fill"></i>
-                          <i class="bi bi-star-fill"></i>
-                          <i class="bi bi-star-fill"></i>
-                          <i class="bi bi-star-fill"></i>
-                          <i class="bi bi-star-fill"></i>
-                        </div>
-              
-                        {% if editor.quote %}
-                                <p>
-                                    <i class="bi bi-quote quote-icon-left"></i>
-                                    <span>"{{ editor.quote }}"</span>
-                                    <i class="bi bi-quote quote-icon-right"></i>
-                                </p>
-                        {% endif %}
+    <!-- End Section Title -->
 
-                      </div>
-                    </div>
-                  {% endif %}
-                {% endfor %}
-              </div>
-              
-            <!-- End testimonial item -->
+    <div class="container">
+        <div class="row gy-4">
+            {% for editor in editors %}
+              {% if editor.code == "01" %}
+            <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
+            <div class="member w-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h4>{{ editor.name }}</h4>
+                    <span>{{ editor.designation }}</span>
+                    {% if editor.quote %}
+                    <p class="mt-2 text-muted" style="font-size: 14px; font-style: italic;">
+                        "{{ editor.quote }}"
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="social">
+                    {% if editor.link %}
+                    {% if "linkedin" in editor.link %}
+                        <a href="{{ editor.link }}" target="_blank" title="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ editor.link }}" target="_blank" title="Visit">
+                          <i class="bi bi-link-45deg"></i>
+                        </a>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            </div>
+              {% endif %}
+            {% endfor %}
         </div>
-        <div class="swiper-pagination"></div>
     </div>
     </section>
-    <!-- /Testimonials Section -->
+    <!-- /Editorial Board Section -->
 
-    <!-- Team Section -->
+    <!-- Section Editors Section -->
+    {% set current_section_editors = [] %}
+    {% for editor in editors %}
+      {% if editor.code == "03" or editor.code == "Section Editor" or editor.code == "Section Editors" %}
+        {% set _ = current_section_editors.append(editor) %}
+      {% endif %}
+    {% endfor %}
+    {% if current_section_editors and current_section_editors|length > 0 %}
+    <section id="section-editors" class="team section">
+    <!-- Section Title -->
+    <div class="container section-title" data-aos="fade-up">
+        <h2>Section Editors</h2>
+        <p>
+            Meet our esteemed section editors responsible for different sections of the journal.
+        </p>
+    </div>
+    <!-- End Section Title -->
+
+    <div class="container">
+        <div class="row gy-4">
+            {% for editor in current_section_editors %}
+            <div class="col-xl-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
+            <div class="member w-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h4>{{ editor.name }}</h4>
+                    <span>{{ editor.designation }}</span>
+                    {% if editor.quote %}
+                    <p class="mt-2 text-muted" style="font-size: 14px; font-style: italic;">
+                        "{{ editor.quote }}"
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="social">
+                    {% if editor.link %}
+                    {% if "linkedin" in editor.link %}
+                        <a href="{{ editor.link }}" target="_blank" title="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ editor.link }}" target="_blank" title="Visit">
+                          <i class="bi bi-link-45deg"></i>
+                        </a>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    </section>
+    {% endif %}
+    <!-- /Section Editors Section -->
+
+<!-- Team Section -->
     <section id="team" class="team section">
     <!-- Section Title -->
     <div class="container section-title" data-aos="fade-up">
@@ -1019,20 +1034,6 @@
                     originality, cite all sources, disclose conflicts of
                     interest, and get ethical approval for human/animal
                     studies.
-                </p>
-                </div>
-            </div>
-
-            <!-- Box 3: Publication Fee -->
-            <div
-                class="col-xl-4 col-md-6"
-                data-aos="fade-up"
-                data-aos-delay="300"
-            >
-                <div class="post-box">
-                <h4>Publication Fee</h4>
-                <p>
-                    A nominal Article Processing Charge (APC)- 10,000 INR and for international 148 USD may apply to support open-access dissemination.
                 </p>
                 </div>
             </div>

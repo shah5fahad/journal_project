@@ -20,8 +20,8 @@
                 </select>
             </div>
             <div class="col-md-6">
-                <label class="form-label">Target Journal</label>
-                <select name="journal_id" class="form-select">
+                <label class="form-label">Target Journal <span class="text-danger">*</span></label>
+                <select name="journal_id" class="form-select" required>
                     <option value="">-- Select Target Journal --</option>
                     {% for journal in journals %}
                         <option value="{{ journal.id }}" {% if paper.journal_id == journal.id %}selected{% endif %}>{{ journal.full_name }} ({{ journal.short_name }})</option>

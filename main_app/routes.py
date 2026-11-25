@@ -18,7 +18,7 @@ PAPER_STATUS_OPTIONS = [
     "under_review",
     "revised",
     "rejected",
-    "payment_completed_paper_accepted",
+    "payment_completed",
     "final_approval",
     "paper_published",
 ]
@@ -27,7 +27,7 @@ PAPER_STATUS_LABELS = {
     "under_review": "Under review",
     "revised": "Revised",
     "rejected": "Rejected",
-    "payment_completed_paper_accepted": "Payment completed & paper accepted",
+    "payment_completed": "Payment completed",
     "final_approval": "Final Approval",
     "paper_published": "Paper Published",
 }
@@ -132,6 +132,84 @@ def send_paper_approval_email(paper, research_paper=None, volume=None, issue=Non
         return True
     except Exception as e:
         print(f"Error sending paper approval email: {e}")
+        return False
+
+
+def send_final_approval_request_email(paper):
+    try:
+        recipients = []
+        if paper.user and paper.user.email:
+            recipients.append(paper.user.email)
+
+        if not recipients:
+            print("No recipient email addresses found for final approval notification.")
+            return False
+
+        author_name = paper.user.name or paper.user.username if paper.user else "Author"
+        journal_name = paper.journal.full_name if paper.journal else "Curevita Journals"
+
+
+        # Direct link to student dashboard
+        dashboard_url = url_for("student_dashboard", _external=True)
+
+        msg = Message(
+            subject=f"Action Required: Final Paper Approval Request - {paper.title}",
+            recipients=recipients
+        )
+
+        msg.body = f"""Dear {author_name},
+
+The editorial team at {journal_name} has prepared the final formatted proof of your research paper and is requesting your final approval prior to official publication.
+
+Paper Details:
+- Title: {paper.title}
+- Submission ID: {paper.paper_id or paper.id}
+- Journal: {journal_name}
+- Authors: {paper.authors or author_name}
+
+To review and submit your approval or request revisions, please visit your author dashboard:
+{dashboard_url}
+
+Please complete your review at your earliest convenience to avoid any delay in publication.
+
+Best regards,
+Editorial Team
+{journal_name}"""
+
+
+        msg.html = f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; background-color: #ffffff;">
+            <h2 style="color: #2c3e50; border-bottom: 2px solid #0d6efd; padding-bottom: 10px;">Final Paper Approval Request</h2>
+            <p>Dear <strong>{author_name}</strong>,</p>
+            <p>The editorial team at <strong>{journal_name}</strong> has prepared the final formatted proof of your research paper and is requesting your review and final approval prior to official publication.</p>
+            
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #0d6efd;">
+                <h3 style="margin-top: 0; color: #0d6efd;">Paper Details:</h3>
+                <ul style="list-style-type: none; padding-left: 0; line-height: 1.8;">
+                    <li><strong>Title:</strong> {paper.title}</li>
+                    <li><strong>Submission ID:</strong> {paper.paper_id or paper.id}</li>
+                    <li><strong>Journal:</strong> {journal_name}</li>
+                    <li><strong>Authors:</strong> {paper.authors or author_name}</li>
+                </ul>
+            </div>
+
+            <p>Please review the final formatted version of your paper carefully and submit your decision (Approve or Comment / Request Revisions) via your author dashboard.</p>
+
+            <div style="margin: 25px 0; text-align: center;">
+                <a href="{dashboard_url}" style="background-color: #198754; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;" target="_blank">Go to Author Dashboard</a>
+            </div>
+
+            <p style="color: #6c757d; font-size: 0.9em;">If you have any questions or require revisions, please provide your feedback directly through the dashboard.</p>
+            <hr style="border: 0; border-top: 1px solid #e0e0e0; margin-top: 30px;">
+            <p style="color: #888888; font-size: 0.8em; text-align: center;">This is an automated notification from {journal_name}.</p>
+        </div>
+        """
+
+        mail.send(msg)
+        return True
+    except Exception as e:
+        app.logger.exception("Error sending final approval request email: %s", e)
+        print(f"Error sending final approval request email: {e}")
         return False
 
 
@@ -347,7 +425,8 @@ def cibdi_home():
         .order_by(ContactDetail.id.desc())
         .first()
     )
-    return render_template("cibdi/homepage.html", editors=editors, contact=contact)
+    section_editors = [e for e in editors if e.code in ("03", "Section Editor", "Section Editors")]
+    return render_template("cibdi/homepage.html", editors=editors, contact=contact, section_editors=section_editors)
 
 
 @app.route("/cibdi/about")
@@ -530,7 +609,8 @@ def crin_home():
         .order_by(ContactDetail.id.desc())
         .first()
     )
-    return render_template("crin/homepage.html", editors=editors, contact=contact)
+    section_editors = [e for e in editors if e.code in ("03", "Section Editor", "Section Editors")]
+    return render_template("crin/homepage.html", editors=editors, contact=contact, section_editors=section_editors)
 
 
 @app.route("/crin/about")
@@ -715,8 +795,8 @@ def faai_home():
         .order_by(ContactDetail.id.desc())
         .first()
     )
-
-    return render_template("faai/homepage.html", editors=editors, contact=contact)
+    section_editors = [e for e in editors if e.code in ("03", "Section Editor", "Section Editors")]
+    return render_template("faai/homepage.html", editors=editors, contact=contact, section_editors=section_editors)
 
 
 @app.route("/faai/about")
@@ -900,7 +980,8 @@ def feri_home():
         .order_by(ContactDetail.id.desc())
         .first()
     )
-    return render_template("feri/homepage.html", editors=editors, contact=contact)
+    section_editors = [e for e in editors if e.code in ("03", "Section Editor", "Section Editors")]
+    return render_template("feri/homepage.html", editors=editors, contact=contact, section_editors=section_editors)
 
 
 @app.route("/feri/about")
@@ -1084,8 +1165,8 @@ def fhim_home():
         .order_by(ContactDetail.id.desc())
         .first()
     )
-
-    return render_template("fhim/homepage.html", editors=editors, contact=contact)
+    section_editors = [e for e in editors if e.code in ("03", "Section Editor", "Section Editors")]
+    return render_template("fhim/homepage.html", editors=editors, contact=contact, section_editors=section_editors)
 
 
 @app.route("/fhim/about")
@@ -1576,8 +1657,13 @@ def student_dashboard():
         comma_separated_authors = ", ".join(author_names_clean) if author_names_clean else (current_user.name or current_user.username)
 
         file = request.files.get("paper_file")
-        if not title or not abstract or not file:
-            flash("Please fill in all required fields and select a DOCX file.", "danger")
+        if not title or not abstract or not file or not journal_id:
+            flash("Please fill in all required fields, select a target journal, and select a DOCX file.", "danger")
+            return redirect(url_for("student_dashboard"))
+
+        journal = JournalMaster.query.get(journal_id)
+        if not journal:
+            flash("Please select a valid target journal.", "danger")
             return redirect(url_for("student_dashboard"))
 
         paper_file_size = get_uploaded_file_size(file)
@@ -1679,6 +1765,15 @@ def edit_submitted_paper(paper_id):
         orcid = (request.form.get('orcid') or '').strip()
         is_paid = True if request.form.get('is_paid') == 'on' else False
         citation = (request.form.get('citation') or '').strip()
+
+        if not journal_id:
+            flash("Please select a target journal.", "danger")
+            return redirect(request.url)
+
+        journal = JournalMaster.query.get(journal_id)
+        if not journal:
+            flash("Please select a valid target journal.", "danger")
+            return redirect(request.url)
 
         # Authors handling (same as submission)
         author_names = request.form.getlist('author_name[]')
@@ -1875,7 +1970,11 @@ def request_final_approval(paper_id):
         except OSError as e:
             app.logger.warning("Failed to delete old final PDF '%s': %s",old_file_path, e)
 
-    flash('Final paper PDF uploaded successfully. The author approval workflow is ready.', 'success')
+    email_sent = send_final_approval_request_email(paper)
+    if email_sent:
+        flash('Final paper PDF uploaded successfully and approval request email sent to author.', 'success')
+    else:
+        flash('Final paper PDF uploaded successfully. The author approval workflow is ready.', 'success')
     return redirect(url_for('admin_papers'))
 
 
@@ -1917,6 +2016,22 @@ def submit_final_approval_decision(paper_id):
         flash('Please choose an approval decision.', 'warning')
 
     return redirect(url_for('student_dashboard'))
+
+
+@app.route('/admin/paper/<int:paper_id>/final-approval/approve', methods=['POST'], endpoint='admin_approve_final_paper')
+@approver_or_admin_required
+def admin_approve_final_paper(paper_id):
+    paper = SubmittedPaper.query.get_or_404(paper_id)
+    paper.final_approval_requested = True
+    paper.author_approval_state = 'approved'
+    paper.author_approval_comment = None
+    paper.workflow_status = 'final_approval'
+    paper.status = 'pending'
+    paper.rejection_reason = None
+    db.session.commit()
+
+    flash("Paper final approval updated successfully on the basis of the author.", "success")
+    return redirect(url_for('admin_papers'))
 
 
 # ----------------------------------
@@ -2260,7 +2375,12 @@ def listedi():
 
     # Category filter
     if selected_category and selected_category != "all":
-        query = query.filter(EditorBoard.code == selected_category)
+        if selected_category == "03":
+            query = query.filter(
+                (EditorBoard.code == "03") | (EditorBoard.code == "Section Editor") | (EditorBoard.code == "Section Editors")
+            )
+        else:
+            query = query.filter(EditorBoard.code == selected_category)
 
     pagination = query.order_by(EditorBoard.id.asc()).paginate(page=page, per_page=per_page, error_out=False)
     boards = pagination.items
@@ -2282,19 +2402,36 @@ def listedi():
 def add_editor():
     current_user = User.query.filter_by(username=session["username"]).first()
     is_admin = current_user.role == "admin"
-    journals = JournalMaster.query.all()  # ðŸ”¹ Get all journals for dropdown
+    journals = JournalMaster.query.all()  # 🔹 Get all journals for dropdown
     if request.method == "POST":
-        journal_id = request.form.get("journal_id")  # Selected journal
+        if request.is_json:
+            data = request.get_json() or {}
+            journal_id = data.get("journal_id")
+            name = data.get("name")
+            designation = data.get("designation")
+            link = data.get("link")
+            quote = data.get("quote")
+            code = data.get("code")
+        else:
+            journal_id = request.form.get("journal_id")
+            name = request.form.get("name")
+            designation = request.form.get("designation")
+            link = request.form.get("link")
+            quote = request.form.get("quote")
+            code = request.form.get("code")
+
         new_editor = EditorBoard(
-            name=request.form.get("name"),
-            designation=request.form.get("designation"),
-            link=request.form.get("link"),
-            quote=request.form.get("quote"),
-            code=request.form.get("code"),
+            name=name,
+            designation=designation,
+            link=link,
+            quote=quote,
+            code=code,
             journal_id=journal_id,
         )
         db.session.add(new_editor)
         db.session.commit()
+        if request.is_json:
+            return jsonify({"status": "success", "message": "Editor record added.", "id": new_editor.id}), 201
         flash("Editor record added.", "success")
         return redirect(url_for("listedi"))
     return render_template("add.html", journals=journals, current_user=current_user, is_admin=is_admin)
@@ -2308,13 +2445,24 @@ def edit_editor(id):
     editor = EditorBoard.query.get_or_404(id)
     journals = JournalMaster.query.all()
     if request.method == "POST":
-        editor.name = request.form.get("name")
-        editor.designation = request.form.get("designation")
-        editor.link = request.form.get("link")
-        editor.quote = request.form.get("quote")
-        editor.code = request.form.get("code")
-        editor.journal_id = request.form.get("journal_id")
+        if request.is_json:
+            data = request.get_json() or {}
+            editor.name = data.get("name", editor.name)
+            editor.designation = data.get("designation", editor.designation)
+            editor.link = data.get("link", editor.link)
+            editor.quote = data.get("quote", editor.quote)
+            editor.code = data.get("code", editor.code)
+            editor.journal_id = data.get("journal_id", editor.journal_id)
+        else:
+            editor.name = request.form.get("name")
+            editor.designation = request.form.get("designation")
+            editor.link = request.form.get("link")
+            editor.quote = request.form.get("quote")
+            editor.code = request.form.get("code")
+            editor.journal_id = request.form.get("journal_id")
         db.session.commit()
+        if request.is_json:
+            return jsonify({"status": "success", "message": "Editor record updated."}), 200
         flash("Editor record updated.", "success")
         return redirect(url_for("listedi"))
     return render_template("edit.html", editor=editor, journals=journals, current_user=current_user, is_admin=is_admin)
@@ -2326,6 +2474,8 @@ def delete_editor(id):
     editor = EditorBoard.query.get_or_404(id)
     db.session.delete(editor)
     db.session.commit()
+    if request.is_json:
+        return jsonify({"status": "success", "message": "Editor record deleted."}), 200
     flash("Editor record deleted.", "info")
     return redirect(url_for("listedi"))
 

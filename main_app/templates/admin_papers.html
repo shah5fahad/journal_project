@@ -488,14 +488,14 @@
                     <label for="user_id_filter"
                            class="filter-label">
                         <i class="bi bi-person me-1"></i>
-                        Student / Author
+                            Author
                     </label>
                     <select name="user_id"
                             id="user_id_filter"
                             class="form-select filter-control"
                             onchange="this.form.submit()">
                         <option value="">
-                            All Students / Users
+                            All Users
                         </option>
                         {% for usr in users_list %}
                             <option value="{{ usr.id }}"
@@ -597,7 +597,7 @@
                 <thead>
                     <tr>
                         <th style="width: 15%;">
-                            Student / Author
+                            Author
                         </th>
                         <th style="width: 29%;">
                             Paper Details
@@ -834,6 +834,21 @@
                                                     Request for Approval
                                                 </button>
                                             </form>
+                                            {% if paper.final_approval_requested and paper.author_approval_state != 'approved' %}
+                                                <form id="approvedForm{{ paper.id }}"
+                                                      action="{{ url_for('admin_approve_final_paper', paper_id=paper.id) }}"
+                                                      method="POST"
+                                                      class="approve-final-form w-100 mb-2"
+                                                      style="display: {% if paper.workflow_status == 'final_approval' %}block{% else %}none{% endif %};">
+                                                    <button type="submit"
+                                                            id="approvedBtn{{ paper.id }}"
+                                                            class="btn btn-sm btn-success action-btn w-100"
+                                                            title="Approve paper final approval on behalf of author">
+                                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                                        Approved
+                                                    </button>
+                                                </form>
+                                            {% endif %}
                                             {% if paper.status == 'pending' %}
                                                 <button id="rejectBtn{{ paper.id }}"
                                                         type="button"
@@ -1438,6 +1453,8 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById("saveBtn" + paperId);
         const requestAdminBtn =
             document.getElementById("requestAdminBtn" + paperId);
+        const approvedForm =
+            document.getElementById("approvedForm" + paperId);
         const rejectBtn =
             document.getElementById("rejectBtn" + paperId);
         function toggleWorkflowFields() {
@@ -1469,6 +1486,12 @@ document.addEventListener("DOMContentLoaded", function () {
                         ? "block"
                         : "none";
             }
+            if (approvedForm) {
+                approvedForm.style.display =
+                    isFinalApproval
+                        ? "block"
+                        : "none";
+            }
             if (rejectBtn) {
                 rejectBtn.style.display =
                     isRejected
@@ -1484,21 +1507,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (requestAdminBtn) {
             requestAdminBtn.addEventListener("click", function () {
                 const modalElement =
-                    document.getElementById(
-                        "finalApprovalModal_" + paperId
-                    );
-                if (!modalElement) {
-                    console.error(
-                        "Final approval modal not found for paper:",
-                        paperId
-                    );
-                    return;
+                    document.getElementById("finalApprovalModal" + paperId) ||
+                    document.getElementById("finalApprovalModal_" + paperId);
+                if (modalElement) {
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                    modal.show();
                 }
-                const modal =
-                    bootstrap.Modal.getOrCreateInstance(
-                        modalElement
-                    );
-                modal.show();
             });
         }
         const finalPdfInput =
@@ -1582,6 +1596,48 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             );
         }
+    });
+
+    // Handle 'Approved' button submission via AJAX API with fallback
+    document.querySelectorAll(".approve-final-form").forEach(function (form) {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (!confirm("Are you sure you want to approve this paper on behalf of the author?")) {
+                return;
+            }
+            const btn = form.querySelector("button[type='submit']");
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Approving...';
+
+            fetch(form.action, {
+                method: "POST",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(function (res) {
+                if (res.ok) {
+                    return res.json();
+                }
+                throw new Error("Server returned status " + res.status);
+            })
+            .then(function (data) {
+                if (data.status === "success") {
+                    window.location.reload();
+                } else {
+                    alert(data.message || "Failed to update approval status.");
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            })
+            .catch(function () {
+                // Fallback to standard form submission
+                form.submit();
+            });
+        });
     });
 });
 </script>

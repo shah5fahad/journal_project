@@ -38,6 +38,7 @@
                 <option value="all" {% if selected_category == "all" or not selected_category %}selected{% endif %}>All Categories</option>
                 <option value="01" {% if selected_category == "01" %}selected{% endif %}>Editorial Board</option>
                 <option value="02" {% if selected_category == "02" %}selected{% endif %}>Reviewer Team</option>
+                <option value="03" {% if selected_category == "03" %}selected{% endif %}>Section Editors</option>
             </select>
         </div>
     </form>
@@ -80,6 +81,8 @@
                         Editorial Board
                     {% elif b.code == "02" %}
                         Reviewer Team
+                    {% elif b.code == "03" or b.code == "Section Editor" or b.code == "Section Editors" %}
+                        Section Editors
                     {% else %}
                         {{ b.code }}
                     {% endif %}

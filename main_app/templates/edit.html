@@ -22,6 +22,7 @@
                 <option value="" {% if not editor.code %}selected{% endif %}>-- Select --</option>
                 <option value="01" {% if editor.code == '01' %}selected{% endif %}>Editorial Board</option>
                 <option value="02" {% if editor.code == '02' %}selected{% endif %}>Reviewer Team</option>
+                <option value="03" {% if editor.code == '03' or editor.code == 'Section Editor' or editor.code == 'Section Editors' %}selected{% endif %}>Section Editors</option>
             </select>
         </div>
         <div class="mb-3">

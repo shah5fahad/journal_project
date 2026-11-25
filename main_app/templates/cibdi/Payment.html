@@ -4,6 +4,54 @@
 
 {% block content %}
 <br><br><br><br><br>
+<!-- Publication Fee Section -->
+<section id="fees" class="pb-1">
+    <div class="container section-title pb-1" data-aos="fade-up">
+        <h2>Publication Fee<br /></h2>
+    </div>
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-8 mx-auto" data-aos="fade-up" data-aos-delay="100">
+                <div class="publication-fee-card rounded-3 p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-journal-check publication-fee-icon"></i>
+                        <h5 class="mt-2">Article Publication Charges</h5>
+                        <p class="text-muted">
+                            Base publication fee for accepted manuscripts.
+                        </p>
+                    </div>
+            
+                    <div class="table-responsive">
+                        <table class="table table-bordered mb-0">
+                            <tbody>
+                                <tr>
+                                    <th>Indian Authors</th>
+                                    <td class="text-end">
+                                        <strong>₹ 8,000 INR</strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>International Authors</th>
+                                    <td class="text-end">
+                                        <strong>USD 242</strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+            
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        The publication fee may apply to support open-access
+                        dissemination. It encompasses persistent indexing,
+                        lifetime digital preservation, and perpetual hosting.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Payment Section -->
 <section id="payment" class="payment section">
     <!-- Section Title -->
@@ -119,6 +167,37 @@
     
     .qr-code-placeholder {
         border: 1px dashed #dee2e6;
+    }
+    /* Publication Fee Section */
+    .publication-fee h4 {
+        color: #2c3e50;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+        margin-bottom: 1.5rem;
+    }
+
+    .publication-fee-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+
+    .publication-fee-card h5 {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .publication-fee-icon {
+        font-size: 2.5rem;
+        color: #3498db;
+    }
+
+    .publication-fee-card .table th {
+        width: 50%;
+        background-color: #f1f5f9;
+    }
+
+    .publication-fee-card .alert {
+        font-size: 0.95rem;
     }
 </style>
 {% endblock %}
