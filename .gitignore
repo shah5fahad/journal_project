@@ -87,3 +87,5 @@ staticfiles/
 
 config.local.py
 settings.local.py
+
+*/static/assets/pdf
