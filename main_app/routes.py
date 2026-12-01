@@ -1732,7 +1732,7 @@ def student_dashboard():
 
     user_papers = SubmittedPaper.query.filter_by(user_id=current_user.id).order_by(SubmittedPaper.submitted_at.desc()).all()
     journals = JournalMaster.query.filter_by(status=True).all()
-    journals_map = {journal.journal_id: f"{journal.short_name.lower()}_current_issue" for journal in journals}
+    journals_map = {journal.journal_id: f"{'fhim' if journal.short_name.lower() == 'fhima' else journal.short_name.lower()}_current_issue" for journal in journals}
 
     return render_template("student_dashboard.html", papers=user_papers, journals=journals, user=current_user, journals_map=journals_map, paper_status_labels=PAPER_STATUS_LABELS)
 
