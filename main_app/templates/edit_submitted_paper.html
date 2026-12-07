@@ -119,6 +119,24 @@
             <input type="file" class="form-control" name="payment_screenshot" id="payment_screenshot" accept="image/*,.pdf">
         </div>
 
+        <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="has_copyright_form" name="has_copyright_form" {% if paper.copyright_form %}checked{% endif %}>
+            <label class="form-check-label" for="has_copyright_form">Upload Copyright Form (PDF)</label>
+        </div>
+
+        <div class="mb-3" id="copyright_block" style="display: {% if paper.copyright_form %}block{% else %}none{% endif %};">
+            <label class="form-label">Copyright Form (PDF, maximum 1 MB)</label>
+            <input type="file" class="form-control" name="copyright_form" id="copyright_form" accept=".pdf,application/pdf">
+            {% if paper.copyright_form %}
+                <div class="form-text mt-1">
+                    Current file:
+                    <a href="{{ url_for('static', filename='assets/pdf/' ~ paper.copyright_form) }}" target="_blank" download>
+                        {{ paper.copyright_form.split('/')[-1] }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
         <button class="btn btn-primary" type="submit">Save Changes & Resubmit</button>
         <a class="btn btn-secondary" href="{{ url_for('student_dashboard') }}">Cancel</a>
     </form>
@@ -133,6 +151,44 @@ if (isPaidCheckbox) {
         const input = document.getElementById("payment_screenshot");
         if (this.checked) block.style.display='block'; else block.style.display='none';
         if (this.checked) input.required = true; else input.required = false;
+    });
+}
+
+// simple toggle for copyright form block
+const hasCopyrightCheckbox = document.getElementById('has_copyright_form');
+const hasExistingCopyright = {{ 'true' if paper.copyright_form else 'false' }};
+if (hasCopyrightCheckbox) {
+    hasCopyrightCheckbox.addEventListener('change', function(){
+        const block = document.getElementById('copyright_block');
+        const input = document.getElementById('copyright_form');
+        if (this.checked) {
+            block.style.display = 'block';
+            input.required = !hasExistingCopyright;
+        } else {
+            block.style.display = 'none';
+            input.required = false;
+            input.value = '';
+        }
+    });
+}
+
+// Copyright form PDF validation
+const copyrightFile = document.getElementById('copyright_form');
+if (copyrightFile) {
+    copyrightFile.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const maxSize = 1 * 1024 * 1024;
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext !== 'pdf') {
+            alert('Please select a PDF file for the copyright form.');
+            this.value = '';
+            return;
+        }
+        if (file.size > maxSize) {
+            alert('Copyright form must not exceed 1 MB.');
+            this.value = '';
+        }
     });
 }
 

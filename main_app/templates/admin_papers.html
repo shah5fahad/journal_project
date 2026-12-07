@@ -722,10 +722,19 @@
                                 {% if current_user.role in ['admin', 'approver'] and paper.is_paid and paper.payment_screenshot %}
                                     <a href="{{ url_for('static', filename='assets/img/' ~ paper.payment_screenshot) }}"
                                        target="_blank"
-                                       class="btn btn-sm btn-outline-warning document-btn w-100"
+                                       class="btn btn-sm btn-outline-warning document-btn w-100 mb-2"
                                        download>
                                         <i class="bi bi-receipt me-1"></i>
                                         Receipt
+                                    </a>
+                                {% endif %}
+                                {% if current_user.role in ['admin', 'approver'] and paper.copyright_form %}
+                                    <a href="{{ url_for('static', filename='assets/pdf/' ~ paper.copyright_form) }}"
+                                       target="_blank"
+                                       class="btn btn-sm btn-outline-primary document-btn w-100"
+                                       download>
+                                        <i class="bi bi-file-earmark-check me-1"></i>
+                                        Copyright Form
                                     </a>
                                 {% endif %}
                             </td>

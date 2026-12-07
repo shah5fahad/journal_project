@@ -14,6 +14,7 @@ from werkzeug.utils import secure_filename
 
 MAX_PAPER_FILE_SIZE_BYTES = 5 * 1024 * 1024
 MAX_PAYMENT_FILE_SIZE_BYTES = 1 * 1024 * 1024
+MAX_COPYRIGHT_FILE_SIZE_BYTES = 1 * 1024 * 1024
 PAPER_STATUS_OPTIONS = [
     "under_review",
     "revised",
@@ -227,6 +228,39 @@ def get_uploaded_file_size(upload_file):
         return int(upload_file.content_length or 0)
 
 
+def _validate_copyright_form_file(upload_file):
+    """Validate an uploaded copyright form PDF and return an error message or None."""
+    if not upload_file or not upload_file.filename:
+        return None
+    if not upload_file.filename.lower().endswith(".pdf"):
+        return "Only PDF files are allowed for the copyright form."
+    if get_uploaded_file_size(upload_file) > MAX_COPYRIGHT_FILE_SIZE_BYTES:
+        return "Copyright form must be 1 MB or smaller. Please upload a smaller PDF."
+    return None
+
+
+def _save_copyright_form_file(upload_file, user_id):
+    """Save a validated copyright form PDF under static/assets/pdf/copyrights and return its relative path."""
+    safe_name = secure_filename(upload_file.filename) or "copyright.pdf"
+    unique_name = f"copyright_{user_id}_{int(datetime.now().timestamp())}_{safe_name}"
+    copyright_dir = os.path.join(app.root_path, "static", "assets", "pdf", "copyrights")
+    os.makedirs(copyright_dir, exist_ok=True)
+    upload_file.save(os.path.join(copyright_dir, unique_name))
+    return f"copyrights/{unique_name}"
+
+
+def _remove_static_pdf_file(rel_path):
+    """Remove an existing file stored under static/assets/pdf if it exists."""
+    if not rel_path:
+        return
+    try:
+        old_path = os.path.join(app.root_path, "static", "assets", "pdf", rel_path)
+        if os.path.exists(old_path):
+            os.remove(old_path)
+    except Exception:
+        app.logger.exception("Could not remove old PDF file: %s", rel_path)
+
+
 def _ensure_missing_columns():
     inspector = inspect(db.engine) 
     columns = [column_info["name"] for column_info in inspector.get_columns("users")]
@@ -250,6 +284,8 @@ def _ensure_missing_columns():
         db.session.execute(text("ALTER TABLE submitted_papers ADD COLUMN author_approval_state VARCHAR(20) DEFAULT 'pending'"))
     if "author_approval_comment" not in submitted_columns:
         db.session.execute(text("ALTER TABLE submitted_papers ADD COLUMN author_approval_comment TEXT"))
+    if "copyright_form" not in submitted_columns:
+        db.session.execute(text("ALTER TABLE submitted_papers ADD COLUMN copyright_form VARCHAR(250)"))
 
     db.session.commit()
 
@@ -1621,6 +1657,7 @@ def student_dashboard():
         paper_type = (request.form.get("paper_type") or "Original Research").strip()
         orcid = (request.form.get("orcid") or "").strip()
         is_paid = True if request.form.get("is_paid") == "on" else False
+        has_copyright_form = request.form.get("has_copyright_form") == "on"
         citation = (request.form.get("citation") or "").strip()
 
         # Extract Authors Details (1 to 10 authors)
@@ -1671,6 +1708,20 @@ def student_dashboard():
             flash("Paper DOCX file must be 5 MB or smaller. Please compress the file and try again.", "danger")
             return redirect(url_for("student_dashboard"))
 
+        if not (file and file.filename.lower().endswith((".docx", ".doc"))):
+            flash("Only DOCX files are allowed for paper upload.", "danger")
+            return redirect(url_for("student_dashboard"))
+
+        # Copyright form PDF validation (optional unless toggle is ON)
+        copyright_file = request.files.get("copyright_form")
+        copyright_error = _validate_copyright_form_file(copyright_file)
+        if copyright_error:
+            flash(copyright_error, "danger")
+            return redirect(url_for("student_dashboard"))
+        if has_copyright_form and not (copyright_file and copyright_file.filename):
+            flash("Please upload the copyright form PDF as the 'Upload Copyright Form' toggle is turned ON.", "danger")
+            return redirect(url_for("student_dashboard"))
+
         # Payment screenshot file handling if paid toggle is on
         payment_filename = None
         if is_paid:
@@ -1692,43 +1743,44 @@ def student_dashboard():
                 flash("Please upload the payment screenshot as the 'Paid' toggle is turned ON.", "danger")
                 return redirect(url_for("student_dashboard"))
 
-        if file and file.filename.lower().endswith((".docx", ".doc")):
-            filename = secure_filename(file.filename)
-            unique_filename = f"{current_user.id}_{int(datetime.now().timestamp())}_{filename}"
-            upload_dir = os.path.join(app.root_path, "static", "assets", "pdf", "submissions")
-            os.makedirs(upload_dir, exist_ok=True)
-            saved_path = os.path.join(upload_dir, unique_filename)
-            file.save(saved_path)
+        copyright_filename = None
+        if copyright_file and copyright_file.filename:
+            copyright_filename = _save_copyright_form_file(copyright_file, current_user.id)
 
-            rel_pdf_filename = f"submissions/{unique_filename}"
-            submission_paper_id = _generate_submission_paper_id()
+        filename = secure_filename(file.filename)
+        unique_filename = f"{current_user.id}_{int(datetime.now().timestamp())}_{filename}"
+        upload_dir = os.path.join(app.root_path, "static", "assets", "pdf", "submissions")
+        os.makedirs(upload_dir, exist_ok=True)
+        saved_path = os.path.join(upload_dir, unique_filename)
+        file.save(saved_path)
 
-            new_paper = SubmittedPaper(
-                paper_id=submission_paper_id,
-                user_id=current_user.id,
-                journal_id=journal_id,
-                title=title,
-                abstract=abstract,
-                pdf_filename=rel_pdf_filename,
-                authors=comma_separated_authors,
-                authors_details_json=json.dumps(authors_list),
-                corresponding_author=corresponding_author_str,
-                orcid=orcid,
-                paper_type=paper_type,
-                is_paid=is_paid,
-                payment_screenshot=payment_filename,
-                citation=citation,
-                status="pending",
-                workflow_status="under_review"
-            )
-            db.session.add(new_paper)
-            db.session.commit()
+        rel_pdf_filename = f"submissions/{unique_filename}"
+        submission_paper_id = _generate_submission_paper_id()
 
-            flash("Paper submitted successfully with author details! It is now pending review.", "success")
-            return redirect(url_for("student_dashboard"))
-        else:
-            flash("Only DOCX files are allowed for paper upload.", "danger")
-            return redirect(url_for("student_dashboard"))
+        new_paper = SubmittedPaper(
+            paper_id=submission_paper_id,
+            user_id=current_user.id,
+            journal_id=journal_id,
+            title=title,
+            abstract=abstract,
+            pdf_filename=rel_pdf_filename,
+            authors=comma_separated_authors,
+            authors_details_json=json.dumps(authors_list),
+            corresponding_author=corresponding_author_str,
+            orcid=orcid,
+            paper_type=paper_type,
+            is_paid=is_paid,
+            payment_screenshot=payment_filename,
+            copyright_form=copyright_filename,
+            citation=citation,
+            status="pending",
+            workflow_status="under_review"
+        )
+        db.session.add(new_paper)
+        db.session.commit()
+
+        flash("Paper submitted successfully with author details! It is now pending review.", "success")
+        return redirect(url_for("student_dashboard"))
 
     user_papers = SubmittedPaper.query.filter_by(user_id=current_user.id).order_by(SubmittedPaper.submitted_at.desc()).all()
     journals = JournalMaster.query.filter_by(status=True).all()
@@ -1764,6 +1816,7 @@ def edit_submitted_paper(paper_id):
         paper_type = (request.form.get('paper_type') or paper.paper_type or 'Original Research').strip()
         orcid = (request.form.get('orcid') or '').strip()
         is_paid = True if request.form.get('is_paid') == 'on' else False
+        has_copyright_form = request.form.get('has_copyright_form') == 'on'
         citation = (request.form.get('citation') or '').strip()
 
         if not journal_id:
@@ -1805,6 +1858,16 @@ def edit_submitted_paper(paper_id):
 
         comma_separated_authors = ', '.join(author_names_clean) if author_names_clean else (current_user.name or current_user.username)
 
+        # Copyright form PDF validation before mutating files
+        copyright_file = request.files.get('copyright_form')
+        copyright_error = _validate_copyright_form_file(copyright_file)
+        if copyright_error:
+            flash(copyright_error, 'danger')
+            return redirect(request.url)
+        if has_copyright_form and not (copyright_file and copyright_file.filename) and not paper.copyright_form:
+            flash("Please upload the copyright form PDF as the 'Upload Copyright Form' toggle is turned ON.", 'danger')
+            return redirect(request.url)
+
         # Payment screenshot handling
         payment_filename = paper.payment_screenshot
         if is_paid:
@@ -1839,6 +1902,18 @@ def edit_submitted_paper(paper_id):
                 except Exception:
                     app.logger.exception('Could not remove old payment screenshot')
             payment_filename = None
+
+        # Copyright form handling
+        copyright_filename = paper.copyright_form
+        if copyright_file and copyright_file.filename:
+            new_copyright_filename = _save_copyright_form_file(copyright_file, current_user.id)
+            if paper.copyright_form:
+                _remove_static_pdf_file(paper.copyright_form)
+            copyright_filename = new_copyright_filename
+        elif not has_copyright_form:
+            if paper.copyright_form:
+                _remove_static_pdf_file(paper.copyright_form)
+            copyright_filename = None
 
         # DOCX replacement handling
         file = request.files.get('paper_file')
@@ -1882,6 +1957,7 @@ def edit_submitted_paper(paper_id):
         paper.paper_type = paper_type
         paper.is_paid = is_paid
         paper.payment_screenshot = payment_filename
+        paper.copyright_form = copyright_filename
         paper.citation = citation
 
         # Reset status to pending and clear rejection

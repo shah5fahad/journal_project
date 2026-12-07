@@ -84,6 +84,7 @@ class SubmittedPaper(db.Model):
     paper_type = db.Column(db.String(100), nullable=True)  # 'Original Research', 'Review Paper', 'Short Communication'
     is_paid = db.Column(db.Boolean, default=False)
     payment_screenshot = db.Column(db.String(250), nullable=True)
+    copyright_form = db.Column(db.String(250), nullable=True)
     citation = db.Column(db.Text, nullable=True)
 
     status = db.Column(db.String(20), default='pending', nullable=False)  # 'pending', 'approved', 'rejected'

@@ -1194,7 +1194,7 @@
             <!-- =================================================
                  PAYMENT
                  ================================================= -->
-            <div class="form-section mb-0">
+            <div class="form-section">
                 <div class="section-title">
                     <span class="section-number">
                         05
@@ -1254,6 +1254,73 @@
                         >
                             <i class="bi bi-link-45deg"></i>
                             Open Payment Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- =================================================
+                 COPYRIGHT FORM
+                 ================================================= -->
+            <div class="form-section mb-0">
+                <div class="section-title">
+                    <span class="section-number">
+                        06
+                    </span>
+                    <i class="bi bi-file-earmark-check"></i>
+                    Copyright Form
+                </div>
+                <div class="payment-card">
+                    <div class="payment-header">
+                        <div>
+                            <div class="payment-title">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                                Upload Copyright Form
+                            </div>
+                            <p class="payment-description">
+                                Enable this option to upload your signed copyright form (optional).
+                            </p>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="has_copyright_form"
+                                name="has_copyright_form"
+                                onchange="toggleCopyrightUpload(this)"
+                            >
+                        </div>
+                    </div>
+                    <div
+                        id="copyright_form_block"
+                        class="payment-upload"
+                        style="display:none;"
+                    >
+                        <label
+                            for="copyright_form"
+                            class="field-label"
+                        >
+                            Copyright Form (PDF)
+                            <span class="required">*</span>
+                        </label>
+                        <input
+                            type="file"
+                            name="copyright_form"
+                            id="copyright_form"
+                            accept=".pdf,application/pdf"
+                            class="modern-input"
+                        >
+                        <div class="field-help">
+                            PDF format only · Maximum 1 MB.
+                        </div>
+                        <a
+                            href="{{ url_for('static', filename='assets/pdf/CRIN_Copyright_Transfer_Form.docx') }}"
+                            target="_blank"
+                            class="template-btn"
+                            download
+                        >
+                            <i class="bi bi-download"></i>
+                            Download Copyright Form
                         </a>
                     </div>
                 </div>
@@ -1367,6 +1434,15 @@
                             <div class="paper-info">
                                 <i class="bi bi-credit-card text-info me-1"></i>
                                 <strong>Paid Submission</strong>
+                            </div>
+                        {% endif %}
+                        {% if paper.copyright_form %}
+                            <div class="paper-info">
+                                <i class="bi bi-file-earmark-check text-success me-1"></i>
+                                <strong>Copyright Form:</strong>
+                                <a href="{{ url_for('static', filename='assets/pdf/' ~ paper.copyright_form) }}" target="_blank" style="text-decoration: none;" download>
+                                    Download
+                                </a>
                             </div>
                         {% endif %}
                         <div class="paper-info">
@@ -1742,16 +1818,16 @@ function updateAuthorButton() {
         authorCount >= maxAuthors;
 }
 /* =========================================================
-   PAYMENT
+   PAYMENT & COPYRIGHT TOGGLES
    ========================================================= */
-function togglePaymentUpload(checkbox) {
+function toggleOptionalUpload(checkbox, blockId, inputId) {
     const block =
         document.getElementById(
-            "payment_screenshot_block"
+            blockId
         );
     const input =
         document.getElementById(
-            "payment_screenshot"
+            inputId
         );
     if (!block || !input) return;
     if (checkbox.checked) {
@@ -1767,6 +1843,20 @@ function togglePaymentUpload(checkbox) {
         input.value =
             "";
     }
+}
+function togglePaymentUpload(checkbox) {
+    toggleOptionalUpload(
+        checkbox,
+        "payment_screenshot_block",
+        "payment_screenshot"
+    );
+}
+function toggleCopyrightUpload(checkbox) {
+    toggleOptionalUpload(
+        checkbox,
+        "copyright_form_block",
+        "copyright_form"
+    );
 }
 /* =========================================================
    JOURNAL PAYMENT LINK
@@ -1844,7 +1934,7 @@ if (paperFile) {
     );
 }
 /* =========================================================
-   PAYMENT FILE VALIDATION
+   PAYMENT & COPYRIGHT FILE VALIDATION
    ========================================================= */
 const paymentFile =
     document.getElementById(
@@ -1864,6 +1954,38 @@ if (paymentFile) {
             ) {
                 alert(
                     "Payment screenshot must not exceed 1 MB."
+                );
+                this.value = "";
+            }
+        }
+    );
+}
+const copyrightFile =
+    document.getElementById(
+        "copyright_form"
+    );
+if (copyrightFile) {
+    copyrightFile.addEventListener(
+        "change",
+        function () {
+            const file =
+                this.files[0];
+            if (!file) return;
+            const maxSize =
+                1 * 1024 * 1024;
+            const ext = file.name.split(".").pop().toLowerCase();
+            if (ext !== "pdf") {
+                alert(
+                    "Please select a PDF file for the copyright form."
+                );
+                this.value = "";
+                return;
+            }
+            if (
+                file.size > maxSize
+            ) {
+                alert(
+                    "Copyright form must not exceed 1 MB."
                 );
                 this.value = "";
             }
